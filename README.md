@@ -79,6 +79,8 @@ Offline-mode scores are not meaningful: that mode uses the keyword table instead
 
 ## 5. Where each part of the design lives
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for Mermaid diagrams and the end-to-end component flow.
+
 | Design element | Code |
 |---|---|
 | Orchestrator + shared state + retry loop (cap N) | `ctirag/orchestrator.py` |
