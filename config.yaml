@@ -10,7 +10,7 @@ llm:
   num_ctx: 8192
   timeout_s: 300
   nim_url: https://integrate.api.nvidia.com/v1
-  nim_model: meta/llama-3.1-8b-instruct
+  nim_model: nvidia/nemotron-3.5-bolt-e4b
   nim_api_key_env: NVIDIA_API_KEY
 
 embeddings:

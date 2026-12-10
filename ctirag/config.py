@@ -20,7 +20,7 @@ DEFAULTS: dict = {
         "timeout_s": 300,
         # Backup plan only: NVIDIA NIM (OpenAI-compatible) hosted models for the LLM calls.
         "nim_url": "https://integrate.api.nvidia.com/v1",
-        "nim_model": "meta/llama-3.1-8b-instruct",
+        "nim_model": "nvidia/nemotron-3.5-bolt-e4b",
         "nim_api_key_env": "NVIDIA_API_KEY",
     },
     "embeddings": {
