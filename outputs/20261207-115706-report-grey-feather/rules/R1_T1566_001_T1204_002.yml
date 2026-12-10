@@ -1,0 +1,21 @@
+title: Spearphishing Macro Document Execution
+id: 9f38bc23-6205-473a-8dbf-a43876677a2b
+status: experimental
+description: Detects the presence of a specific macro-enabled document name in file events.
+author: CTI-RAG prototype (LLM-generated, needs analyst review)
+date: 2026-12-07
+tags:
+- t1566.001
+- t1204.002
+- attack.t1566.001
+- attack.t1204.002
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: Invoice_Q3_2291.docm
+  condition: selection
+falsepositives:
+- Legitimate document handling by users
+level: medium

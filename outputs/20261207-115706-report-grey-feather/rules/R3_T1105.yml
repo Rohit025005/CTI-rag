@@ -1,0 +1,20 @@
+title: Second Stage Payload Download from External URL
+id: 14809614-271c-44a7-b572-8ed2e56c5373
+status: experimental
+description: Detects the download of a second-stage payload from an external URL.
+author: CTI-RAG prototype (LLM-generated, needs analyst review)
+date: 2026-12-07
+tags:
+- attack.command-and-control
+- attack.t1105
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    DestinationHostname|contains: hxxp://203.0.113[.]5/upd/wsus_helper.exe
+    DestinationIp|endswith: 203.0.113
+  condition: selection
+falsepositives:
+- Legitimate software updates from known sources
+level: medium

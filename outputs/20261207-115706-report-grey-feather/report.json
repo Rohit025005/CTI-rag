@@ -1,0 +1,1055 @@
+{
+  "run_id": "20261207-115706-report-grey-feather",
+  "source": "report_grey_feather",
+  "created": "2026-12-07T11:57:06",
+  "version": "0.1.0",
+  "mode": "llm",
+  "llm": "nim:nvidia/nemotron-3.5-bolt-e4b",
+  "embedder": "hash-1024",
+  "attack_version": "20.0",
+  "params": {
+    "top_k": 5,
+    "max_retries": 3,
+    "template_fallback": true
+  },
+  "iocs": {
+    "ipv4": [
+      "203.0.113.5"
+    ],
+    "domain": [
+      "supplier-portal.example",
+      "update-check.example.net"
+    ],
+    "url": [
+      "http://203.0.113.5/upd/wsus_helper.exe"
+    ],
+    "email": [
+      "billing@supplier-portal.example"
+    ],
+    "md5": [
+      "e38525b970c1d75e20588f9a4ae73560"
+    ],
+    "sha1": [],
+    "sha256": [
+      "03ef962f768488019da1ef047d0c4ce717450b0c5256c3cded8d79c184417333",
+      "075e8f4de5845d23e1f889a35f3227500208cb763eb34e14731f222ac670d5b9"
+    ],
+    "cve": [],
+    "filename": [
+      "Invoice_Q3_2291.docm",
+      "powershell.exe",
+      "wsus_helper.exe"
+    ],
+    "filepath": [
+      "C:\\Users\\Public\\wsus_helper.exe"
+    ],
+    "registry": [
+      "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper"
+    ],
+    "command": [
+      "powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA",
+      "schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\" /f"
+    ]
+  },
+  "behaviors": [
+    {
+      "action": "Initial access via spearphishing email containing a macro-enabled document",
+      "evidence": "The campaign began with spearphishing emails that carried a macro-enabled Word document named Invoice_Q3_2291.docm.",
+      "commands": [],
+      "artifacts": [
+        "Invoice_Q3_2291.docm"
+      ],
+      "platform": "windows",
+      "source": "llm",
+      "id": "B1",
+      "keyword_hits": [
+        "T1204.002",
+        "T1566.001"
+      ],
+      "candidates": [
+        {
+          "id": "T1566.001",
+          "name": "Phishing: Spearphishing Attachment",
+          "tactics": [
+            "initial-access"
+          ],
+          "similarity": 0.1629,
+          "score": 0.2129,
+          "url": "https://attack.mitre.org/techniques/T1566/001/",
+          "via": "vector"
+        },
+        {
+          "id": "T1114",
+          "name": "Email Collection",
+          "tactics": [
+            "collection"
+          ],
+          "similarity": 0.1082,
+          "score": 0.1832,
+          "url": "https://attack.mitre.org/techniques/T1114/",
+          "via": "vector"
+        },
+        {
+          "id": "T1564.008",
+          "name": "Hide Artifacts: Email Hiding Rules",
+          "tactics": [
+            "stealth"
+          ],
+          "similarity": 0.1245,
+          "score": 0.1545,
+          "url": "https://attack.mitre.org/techniques/T1564/008/",
+          "via": "vector"
+        },
+        {
+          "id": "T1684.002",
+          "name": "Social Engineering: Email Spoofing",
+          "tactics": [
+            "stealth"
+          ],
+          "similarity": 0.1156,
+          "score": 0.1531,
+          "url": "https://attack.mitre.org/techniques/T1684/002/",
+          "via": "vector"
+        },
+        {
+          "id": "T1114.003",
+          "name": "Email Collection: Email Forwarding Rule",
+          "tactics": [
+            "collection"
+          ],
+          "similarity": 0.1073,
+          "score": 0.1448,
+          "url": "https://attack.mitre.org/techniques/T1114/003/",
+          "via": "vector"
+        },
+        {
+          "id": "T1204.002",
+          "name": "User Execution: Malicious File",
+          "tactics": [
+            "execution"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1204/002/",
+          "similarity": null,
+          "score": null,
+          "via": "keyword"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1566.001",
+          "name": "Phishing: Spearphishing Attachment",
+          "tactics": [
+            "initial-access"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1566/001/",
+          "confidence": 1.0,
+          "reason": "The behavior explicitly describes initial access via spearphishing email containing a malicious attachment (macro-enabled document).",
+          "retrieval_score": 0.2129
+        },
+        {
+          "id": "T1204.002",
+          "name": "User Execution: Malicious File",
+          "tactics": [
+            "execution"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1204/002/",
+          "confidence": 0.9,
+          "reason": "The macro-enabled document requires user execution (opening the file) to achieve the initial access.",
+          "retrieval_score": null
+        }
+      ],
+      "rejected_ids": []
+    },
+    {
+      "action": "Execution of encoded PowerShell command upon document content enabling",
+      "evidence": "When the user opened Invoice_Q3_2291.docm and enabled content, a VBA macro launched PowerShell with an encoded command:",
+      "commands": [
+        "powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA"
+      ],
+      "artifacts": [
+        "powershell.exe"
+      ],
+      "platform": "windows",
+      "source": "llm",
+      "id": "B2",
+      "keyword_hits": [
+        "T1059.001",
+        "T1027.010",
+        "T1204.002"
+      ],
+      "candidates": [
+        {
+          "id": "T1546.013",
+          "name": "Event Triggered Execution: PowerShell Profile",
+          "tactics": [
+            "privilege-escalation",
+            "persistence"
+          ],
+          "similarity": 0.1975,
+          "score": 0.2575,
+          "url": "https://attack.mitre.org/techniques/T1546/013/",
+          "via": "vector"
+        },
+        {
+          "id": "T1651",
+          "name": "Cloud Administration Command",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.1992,
+          "score": 0.2492,
+          "url": "https://attack.mitre.org/techniques/T1651/",
+          "via": "vector"
+        },
+        {
+          "id": "T1204.004",
+          "name": "User Execution: Malicious Copy and Paste",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.168,
+          "score": 0.228,
+          "url": "https://attack.mitre.org/techniques/T1204/004/",
+          "via": "vector"
+        },
+        {
+          "id": "T1132",
+          "name": "Data Encoding",
+          "tactics": [
+            "command-and-control"
+          ],
+          "similarity": 0.1428,
+          "score": 0.2178,
+          "url": "https://attack.mitre.org/techniques/T1132/",
+          "via": "vector"
+        },
+        {
+          "id": "T1059.001",
+          "name": "Command and Scripting Interpreter: PowerShell",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.1378,
+          "score": 0.2128,
+          "url": "https://attack.mitre.org/techniques/T1059/001/",
+          "via": "vector"
+        },
+        {
+          "id": "T1027.010",
+          "name": "Obfuscated Files or Information: Command Obfuscation",
+          "tactics": [
+            "stealth"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1027/010/",
+          "similarity": null,
+          "score": null,
+          "via": "keyword"
+        },
+        {
+          "id": "T1204.002",
+          "name": "User Execution: Malicious File",
+          "tactics": [
+            "execution"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1204/002/",
+          "similarity": null,
+          "score": null,
+          "via": "keyword"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1204.002",
+          "name": "User Execution: Malicious File",
+          "tactics": [
+            "execution"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1204/002/",
+          "confidence": 1.0,
+          "reason": "The execution was triggered by the user opening a malicious document (.docm) and enabling content.",
+          "retrieval_score": null
+        },
+        {
+          "id": "T1059.001",
+          "name": "Command and Scripting Interpreter: PowerShell",
+          "tactics": [
+            "execution"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1059/001/",
+          "confidence": 0.9,
+          "reason": "PowerShell was used to execute the encoded command.",
+          "retrieval_score": 0.2128
+        }
+      ],
+      "rejected_ids": []
+    },
+    {
+      "action": "Downloading a second-stage payload from an external URL",
+      "evidence": "The decoded script downloaded a second-stage payload from hxxp://203.0.113[.]5/upd/wsus_helper.exe and saved it as C:\\Users\\Public\\wsus_helper.exe.",
+      "commands": [],
+      "artifacts": [
+        "hxxp://203.0.113[.]5/upd/wsus_helper.exe",
+        "C:\\Users\\Public\\wsus_helper.exe"
+      ],
+      "platform": "network",
+      "source": "llm",
+      "id": "B3",
+      "keyword_hits": [
+        "T1105"
+      ],
+      "candidates": [
+        {
+          "id": "T1104",
+          "name": "Multi-Stage Channels",
+          "tactics": [
+            "command-and-control"
+          ],
+          "similarity": 0.1312,
+          "score": 0.1812,
+          "url": "https://attack.mitre.org/techniques/T1104/",
+          "via": "vector"
+        },
+        {
+          "id": "T1608.004",
+          "name": "Stage Capabilities: Drive-by Target",
+          "tactics": [
+            "resource-development"
+          ],
+          "similarity": 0.1016,
+          "score": 0.1391,
+          "url": "https://attack.mitre.org/techniques/T1608/004/",
+          "via": "vector"
+        },
+        {
+          "id": "T1059.013",
+          "name": "Command and Scripting Interpreter: Container CLI/API",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.1128,
+          "score": 0.1378,
+          "url": "https://attack.mitre.org/techniques/T1059/013/",
+          "via": "vector"
+        },
+        {
+          "id": "T1059.010",
+          "name": "Command and Scripting Interpreter: AutoHotKey & AutoIT",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.0998,
+          "score": 0.1298,
+          "url": "https://attack.mitre.org/techniques/T1059/010/",
+          "via": "vector"
+        },
+        {
+          "id": "T1115",
+          "name": "Clipboard Data",
+          "tactics": [
+            "collection"
+          ],
+          "similarity": 0.1249,
+          "score": 0.1249,
+          "url": "https://attack.mitre.org/techniques/T1115/",
+          "via": "vector"
+        },
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer",
+          "tactics": [
+            "command-and-control"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1105/",
+          "similarity": null,
+          "score": null,
+          "via": "keyword"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer",
+          "tactics": [
+            "command-and-control"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1105/",
+          "confidence": 1.0,
+          "reason": "The behavior explicitly describes downloading a payload from an external URL, which aligns with Ingress Tool Transfer.",
+          "retrieval_score": null
+        }
+      ],
+      "rejected_ids": []
+    },
+    {
+      "action": "Establishing persistence via scheduled task creation",
+      "evidence": "The attacker created a scheduled task that runs the payload every 30 minutes:",
+      "commands": [
+        "schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\" /f"
+      ],
+      "artifacts": [
+        "WSUS Helper"
+      ],
+      "platform": "windows",
+      "source": "llm",
+      "id": "B4",
+      "keyword_hits": [
+        "T1053.005"
+      ],
+      "candidates": [
+        {
+          "id": "T1053.002",
+          "name": "Scheduled Task/Job: At",
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "similarity": 0.1448,
+          "score": 0.2448,
+          "url": "https://attack.mitre.org/techniques/T1053/002/",
+          "via": "vector"
+        },
+        {
+          "id": "T1053.005",
+          "name": "Scheduled Task/Job: Scheduled Task",
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "similarity": 0.1339,
+          "score": 0.2339,
+          "url": "https://attack.mitre.org/techniques/T1053/005/",
+          "via": "vector"
+        },
+        {
+          "id": "T1585.003",
+          "name": "Establish Accounts: Cloud Accounts",
+          "tactics": [
+            "resource-development"
+          ],
+          "similarity": 0.1589,
+          "score": 0.2089,
+          "url": "https://attack.mitre.org/techniques/T1585/003/",
+          "via": "vector"
+        },
+        {
+          "id": "T1136",
+          "name": "Create Account",
+          "tactics": [
+            "persistence"
+          ],
+          "similarity": 0.1328,
+          "score": 0.2078,
+          "url": "https://attack.mitre.org/techniques/T1136/",
+          "via": "vector"
+        },
+        {
+          "id": "T1134.002",
+          "name": "Access Token Manipulation: Create Process with Token",
+          "tactics": [
+            "stealth",
+            "privilege-escalation"
+          ],
+          "similarity": 0.1665,
+          "score": 0.1965,
+          "url": "https://attack.mitre.org/techniques/T1134/002/",
+          "via": "vector"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1053.005",
+          "name": "Scheduled Task/Job: Scheduled Task",
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1053/005/",
+          "confidence": 1.0,
+          "reason": "The adversary used the schtasks utility to create a scheduled task for recurring execution, which aligns with T1053.005.",
+          "retrieval_score": 0.2339
+        }
+      ],
+      "rejected_ids": []
+    },
+    {
+      "action": "Establishing persistence via Windows Run key modification",
+      "evidence": "A Run key was also added for the current user at HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper, pointing to the same file.",
+      "commands": [],
+      "artifacts": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper"
+      ],
+      "platform": "windows",
+      "source": "llm",
+      "id": "B5",
+      "keyword_hits": [
+        "T1547.001"
+      ],
+      "candidates": [
+        {
+          "id": "T1547.001",
+          "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "similarity": 0.3132,
+          "score": 0.3298,
+          "url": "https://attack.mitre.org/techniques/T1547/001/",
+          "via": "vector"
+        },
+        {
+          "id": "T1647",
+          "name": "Plist File Modification",
+          "tactics": [
+            "defense-impairment"
+          ],
+          "similarity": 0.1562,
+          "score": 0.2562,
+          "url": "https://attack.mitre.org/techniques/T1647/",
+          "via": "vector"
+        },
+        {
+          "id": "T1037.001",
+          "name": "Boot or Logon Initialization Scripts: Logon Script (Windows)",
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "similarity": 0.2006,
+          "score": 0.2306,
+          "url": "https://attack.mitre.org/techniques/T1037/001/",
+          "via": "vector"
+        },
+        {
+          "id": "T1059.003",
+          "name": "Command and Scripting Interpreter: Windows Command Shell",
+          "tactics": [
+            "execution"
+          ],
+          "similarity": 0.1913,
+          "score": 0.2213,
+          "url": "https://attack.mitre.org/techniques/T1059/003/",
+          "via": "vector"
+        },
+        {
+          "id": "T1027.002",
+          "name": "Obfuscated Files or Information: Software Packing",
+          "tactics": [
+            "stealth"
+          ],
+          "similarity": 0.1542,
+          "score": 0.2142,
+          "url": "https://attack.mitre.org/techniques/T1027/002/",
+          "via": "vector"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1547.001",
+          "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1547/001/",
+          "confidence": 1.0,
+          "reason": "The behavior explicitly describes establishing persistence via modification of a Windows Run key, which is covered by T1547.001.",
+          "retrieval_score": 0.3298
+        }
+      ],
+      "rejected_ids": []
+    },
+    {
+      "action": "Command and control beaconing over HTTPS to external domain",
+      "evidence": "wsus_helper.exe beaconed over HTTPS to update-check[.]example[.]net every 60 seconds using a fake browser user agent.",
+      "commands": [],
+      "artifacts": [
+        "update-check[.]example[.]net"
+      ],
+      "platform": "network",
+      "source": "llm",
+      "id": "B6",
+      "keyword_hits": [
+        "T1071.001"
+      ],
+      "candidates": [
+        {
+          "id": "T1136.002",
+          "name": "Create Account: Domain Account",
+          "tactics": [
+            "persistence"
+          ],
+          "similarity": 0.1095,
+          "score": 0.1595,
+          "url": "https://attack.mitre.org/techniques/T1136/002/",
+          "via": "vector"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol",
+          "tactics": [
+            "exfiltration"
+          ],
+          "similarity": 0.1216,
+          "score": 0.1591,
+          "url": "https://attack.mitre.org/techniques/T1048/",
+          "via": "vector"
+        },
+        {
+          "id": "T1567.004",
+          "name": "Exfiltration Over Web Service: Exfiltration Over Webhook",
+          "tactics": [
+            "exfiltration"
+          ],
+          "similarity": 0.129,
+          "score": 0.159,
+          "url": "https://attack.mitre.org/techniques/T1567/004/",
+          "via": "vector"
+        },
+        {
+          "id": "T1041",
+          "name": "Exfiltration Over C2 Channel",
+          "tactics": [
+            "exfiltration"
+          ],
+          "similarity": 0.1158,
+          "score": 0.1533,
+          "url": "https://attack.mitre.org/techniques/T1041/",
+          "via": "vector"
+        },
+        {
+          "id": "T1567.001",
+          "name": "Exfiltration Over Web Service: Exfiltration to Code Repository",
+          "tactics": [
+            "exfiltration"
+          ],
+          "similarity": 0.1195,
+          "score": 0.1445,
+          "url": "https://attack.mitre.org/techniques/T1567/001/",
+          "via": "vector"
+        },
+        {
+          "id": "T1071.001",
+          "name": "Application Layer Protocol: Web Protocols",
+          "tactics": [
+            "command-and-control"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1071/001/",
+          "similarity": null,
+          "score": null,
+          "via": "keyword"
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T1071.001",
+          "name": "Application Layer Protocol: Web Protocols",
+          "tactics": [
+            "command-and-control"
+          ],
+          "url": "https://attack.mitre.org/techniques/T1071/001/",
+          "confidence": 1.0,
+          "reason": "The behavior describes command and control beaconing over HTTPS, which aligns with using web protocols to blend in with existing traffic.",
+          "retrieval_score": null
+        }
+      ],
+      "rejected_ids": []
+    }
+  ],
+  "unmapped_behaviors": [],
+  "rules": [
+    {
+      "task_id": "R1",
+      "rule_type": "sigma",
+      "behavior_id": "B1",
+      "technique_ids": [
+        "T1566.001",
+        "T1204.002"
+      ],
+      "technique_name": "Phishing: Spearphishing Attachment",
+      "action": "Initial access via spearphishing email containing a macro-enabled document",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "title: Spearphishing Macro Document Execution\nid: 9f38bc23-6205-473a-8dbf-a43876677a2b\nstatus: experimental\ndescription: Detects the presence of a specific macro-enabled document name in file events.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- t1566.001\n- t1204.002\n- attack.t1566.001\n- attack.t1204.002\nlogsource:\n  category: file_event\n  product: windows\ndetection:\n  selection:\n    TargetFilename|endswith: Invoice_Q3_2291.docm\n  condition: selection\nfalsepositives:\n- Legitimate document handling by users\nlevel: medium\n",
+      "converted": "TargetFilename=\"*Invoice_Q3_2291.docm\"",
+      "warnings": [
+        "InvalidNamespaceTagIssue: Invalid tagging namespace",
+        "InvalidNamespaceTagIssue: Invalid tagging namespace"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: Spearphishing Macro Document Execution\nid: 9f38bc23-6205-473a-8dbf-a43876677a2b\nstatus: experimental\ndescription: Detects the presence of a specific macro-enabled document name in file events.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- t1566.001\n- t1204.002\n- attack.t1566.001\n- attack.t1204.002\nlogsource:\n  category: file_event\n  product: windows\ndetection:\n  selection:\n    TargetFilename|endswith: Invoice_Q3_2291.docm\n  condition: selection\nfalsepositives:\n- Legitimate document handling by users\nlevel: medium\n",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [
+            "InvalidNamespaceTagIssue: Invalid tagging namespace",
+            "InvalidNamespaceTagIssue: Invalid tagging namespace"
+          ],
+          "converted": "TargetFilename=\"*Invoice_Q3_2291.docm\""
+        }
+      ],
+      "llm_attempts": 1
+    },
+    {
+      "task_id": "R2",
+      "rule_type": "sigma",
+      "behavior_id": "B2",
+      "technique_ids": [
+        "T1204.002",
+        "T1059.001"
+      ],
+      "technique_name": "User Execution: Malicious File",
+      "action": "Execution of encoded PowerShell command upon document content enabling",
+      "status": "fallback",
+      "source": "template",
+      "final_rule": "title: 'User Execution: Malicious File - report_grey_feather'\nid: 69efdacd-2fdd-469d-8cb5-9d2b46cc1b45\nstatus: experimental\ndescription: 'Template rule for: Execution of encoded PowerShell command upon document content enabling'\nauthor: CTI-RAG prototype (template fallback, needs review)\ndate: 2026-12-07\ntags:\n- attack.execution\n- attack.t1204.002\n- attack.t1059.001\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: \\powershell.exe\n    CommandLine|contains|all:\n    - -nop\n    - -w\n    - -enc\n  condition: selection\nfalsepositives:\n- Legitimate administrative activity\nlevel: medium\n",
+      "converted": "Image=\"*\\\\powershell.exe\" CommandLine=\"*-nop*\" CommandLine=\"*-w*\" CommandLine=\"*-enc*\"",
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: Encoded PowerShell from Document Macro\nid: edfe660f-ef98-4b31-a864-4ef9df807be6\nstatus: experimental\ndescription: Detects the execution of an encoded PowerShell command, likely from a malicious document macro.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- execution\n- t1204.002\n- t1059.001\n- attack.t1204.002\n- attack.t1059.001\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image: powershell.exe\n    CommandLine|contains: SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA\n  condition: selection\nfalsepositives:\n- Legitimate administrative scripts using encoded commands.\nlevel: high\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "title: Encoded PowerShell from Document Macro\nid: d003f573-9087-47f7-b404-03f7e107a94f\nstatus: experimental\ndescription: Detects the execution of an encoded PowerShell command likely originating from a malicious document macro.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- execution\n- t1204.002\n- t1059.001\n- attack.t1204.002\n- attack.t1059.001\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image: powershell.exe\n    CommandLine|contains: SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA\n  condition: selection\nfalsepositives:\n- Legitimate administrative scripts using encoded commands.\nlevel: high\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 3,
+          "rule": "title: Encoded PowerShell from Document Macro\nid: 6455b966-53c5-4d65-b68c-9a6f3de1dded\nstatus: experimental\ndescription: Detects the execution of an encoded PowerShell command likely originating from a malicious document macro.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- execution\n- t1204.002\n- t1059.001\n- attack.t1204.002\n- attack.t1059.001\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image: powershell.exe\n    CommandLine|contains: SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA\n  condition: selection\nfalsepositives:\n- Legitimate administrative scripts using encoded commands.\nlevel: high\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 4,
+          "rule": "title: 'User Execution: Malicious File - report_grey_feather'\nid: 69efdacd-2fdd-469d-8cb5-9d2b46cc1b45\nstatus: experimental\ndescription: 'Template rule for: Execution of encoded PowerShell command upon document content enabling'\nauthor: CTI-RAG prototype (template fallback, needs review)\ndate: 2026-12-07\ntags:\n- attack.execution\n- attack.t1204.002\n- attack.t1059.001\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: \\powershell.exe\n    CommandLine|contains|all:\n    - -nop\n    - -w\n    - -enc\n  condition: selection\nfalsepositives:\n- Legitimate administrative activity\nlevel: medium\n",
+          "source": "template",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [],
+          "converted": "Image=\"*\\\\powershell.exe\" CommandLine=\"*-nop*\" CommandLine=\"*-w*\" CommandLine=\"*-enc*\""
+        }
+      ],
+      "llm_attempts": 3
+    },
+    {
+      "task_id": "R3",
+      "rule_type": "sigma",
+      "behavior_id": "B3",
+      "technique_ids": [
+        "T1105"
+      ],
+      "technique_name": "Ingress Tool Transfer",
+      "action": "Downloading a second-stage payload from an external URL",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "title: Second Stage Payload Download from External URL\nid: 14809614-271c-44a7-b572-8ed2e56c5373\nstatus: experimental\ndescription: Detects the download of a second-stage payload from an external URL.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.command-and-control\n- attack.t1105\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname|contains: hxxp://203.0.113[.]5/upd/wsus_helper.exe\n    DestinationIp|endswith: 203.0.113\n  condition: selection\nfalsepositives:\n- Legitimate software updates from known sources\nlevel: medium\n",
+      "converted": "DestinationHostname=\"*hxxp://203.0.113[.]5/upd/wsus_helper.exe*\" DestinationIp=\"*203.0.113\"",
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: Second Stage Payload Download\nid: de025387-1ea2-4c22-b5af-a71ccdb1c405\nstatus: experimental\ndescription: Detects the download of a second-stage payload from an external URL.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- t1105\n- command-and-control\n- attack.t1105\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname|contains: hxxp://203.0.113[.]5/upd/wsus_helper.exe\n    DestinationIp|endswith: 203.0.113\n  condition: selection\nfalsepositives:\n- Legitimate software updates from known sources\nlevel: high\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "title: Second Stage Payload Download from External URL\nid: 14809614-271c-44a7-b572-8ed2e56c5373\nstatus: experimental\ndescription: Detects the download of a second-stage payload from an external URL.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.command-and-control\n- attack.t1105\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname|contains: hxxp://203.0.113[.]5/upd/wsus_helper.exe\n    DestinationIp|endswith: 203.0.113\n  condition: selection\nfalsepositives:\n- Legitimate software updates from known sources\nlevel: medium\n",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [],
+          "converted": "DestinationHostname=\"*hxxp://203.0.113[.]5/upd/wsus_helper.exe*\" DestinationIp=\"*203.0.113\""
+        }
+      ],
+      "llm_attempts": 2
+    },
+    {
+      "task_id": "R4",
+      "rule_type": "sigma",
+      "behavior_id": "B4",
+      "technique_ids": [
+        "T1053.005"
+      ],
+      "technique_name": "Scheduled Task/Job: Scheduled Task",
+      "action": "Establishing persistence via scheduled task creation",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "title: Scheduled Task Creation with WSUS Helper\nid: c7b8055c-d6b8-41a2-a63f-f1d0ffd574ee\nstatus: experimental\ndescription: Detects the creation of a scheduled task running wsus_helper.exe.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.execution\n- attack.persistence\n- attack.t1053.005\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    CommandLine|contains: schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\"\n  condition: selection\nfalsepositives:\n- Legitimate system administration tasks\nlevel: medium\n",
+      "converted": "CommandLine=\"*schtasks /create /sc minute /mo 30 /tn \\\"WSUS Helper\\\" /tr \\\"C:\\\\Users\\\\Public\\\\wsus_helper.exe\\\"*\"",
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: Scheduled Task Creation with Specific Name\nid: 623479a7-6e8f-40b5-8921-8dfdf1306c61\nstatus: experimental\ndescription: Detects the creation of a scheduled task named \"WSUS Helper\" on Windows.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- execution\n- persistence\n- t1053.005\n- attack.t1053.005\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    CommandLine|contains: schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\"\n  condition: selection\nfalsepositives:\n- Legitimate system administration tasks\nlevel: medium\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "title: Scheduled Task Creation with WSUS Helper\nid: f9d388d5-901b-4ed9-aae2-44b4b066b6eb\nstatus: experimental\ndescription: Detects the creation of a scheduled task running wsus_helper.exe.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- execution\n- persistence\n- t1053.005\n- attack.t1053.005\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    CommandLine|contains: schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\"\n  condition: selection\nfalsepositives:\n- Legitimate system administration tasks\nlevel: medium\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 3,
+          "rule": "title: Scheduled Task Creation with WSUS Helper\nid: c7b8055c-d6b8-41a2-a63f-f1d0ffd574ee\nstatus: experimental\ndescription: Detects the creation of a scheduled task running wsus_helper.exe.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.execution\n- attack.persistence\n- attack.t1053.005\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    CommandLine|contains: schtasks /create /sc minute /mo 30 /tn \"WSUS Helper\" /tr \"C:\\Users\\Public\\wsus_helper.exe\"\n  condition: selection\nfalsepositives:\n- Legitimate system administration tasks\nlevel: medium\n",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [],
+          "converted": "CommandLine=\"*schtasks /create /sc minute /mo 30 /tn \\\"WSUS Helper\\\" /tr \\\"C:\\\\Users\\\\Public\\\\wsus_helper.exe\\\"*\""
+        }
+      ],
+      "llm_attempts": 3
+    },
+    {
+      "task_id": "R5",
+      "rule_type": "sigma",
+      "behavior_id": "B5",
+      "technique_ids": [
+        "T1547.001"
+      ],
+      "technique_name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+      "action": "Establishing persistence via Windows Run key modification",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "title: Registry Run Key Modification for Persistence\nid: a7587a9f-5c0d-49fd-bbb4-8cdf722c6873\nstatus: experimental\ndescription: Detects the addition of a specific key to the Windows Run registry key for persistence.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.persistence\n- attack.privilege-escalation\n- attack.t1547.001\nlogsource:\n  category: registry_set\n  product: windows\ndetection:\n  selection:\n    TargetObject: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper\n  condition: selection\nfalsepositives:\n- Legitimate software installations modifying this key.\nlevel: medium\n",
+      "converted": "TargetObject=\"HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\WsusHelper\"",
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: Registry Run Key Modification for Persistence\nid: 5758a5e2-c5a7-49a5-9be4-1b70c3672eff\nstatus: experimental\ndescription: Detects the addition of a specific key to the Windows Run registry key for persistence.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- persistence\n- privilege-escalation\n- t1547.001\n- attack.t1547.001\nlogsource:\n  category: registry_set\n  product: windows\ndetection:\n  selection:\n    TargetObject|contains: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper\n  condition: selection\nfalsepositives:\n- Legitimate software installations modifying this key.\nlevel: medium\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag."
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "title: Registry Run Key Modification for Persistence\nid: a7587a9f-5c0d-49fd-bbb4-8cdf722c6873\nstatus: experimental\ndescription: Detects the addition of a specific key to the Windows Run registry key for persistence.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.persistence\n- attack.privilege-escalation\n- attack.t1547.001\nlogsource:\n  category: registry_set\n  product: windows\ndetection:\n  selection:\n    TargetObject: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WsusHelper\n  condition: selection\nfalsepositives:\n- Legitimate software installations modifying this key.\nlevel: medium\n",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [],
+          "converted": "TargetObject=\"HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\WsusHelper\""
+        }
+      ],
+      "llm_attempts": 2
+    },
+    {
+      "task_id": "R6",
+      "rule_type": "sigma",
+      "behavior_id": "B6",
+      "technique_ids": [
+        "T1071.001"
+      ],
+      "technique_name": "Application Layer Protocol: Web Protocols",
+      "action": "Command and control beaconing over HTTPS to external domain",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "title: HTTPS C2 Beaconing to Specific Domain\nid: 5a8eaf31-aa84-4d61-9e75-7e589e4f040b\nstatus: experimental\ndescription: Detects command and control beaconing over HTTPS to a specific external domain.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.command-and-control\n- attack.t1071.001\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname: update-check.example.net\n    DestinationPort: 443\n  condition: selection\nfalsepositives:\n- Legitimate update checks or monitoring traffic.\nlevel: medium\n",
+      "converted": "DestinationHostname=\"update-check.example.net\" DestinationPort=443",
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "title: HTTPS C2 Beaconing to External Domain\nid: e616778d-59d7-4f0a-b1ad-f8fd68f335c7\nstatus: experimental\ndescription: Detects beaconing activity over HTTPS to a known external C2 domain.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- command-and-control\n- t1071.001\n- attack.t1071.001\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname|contains: update-check.example.net\n    DestinationPort|equals: 443\n  condition: selection\nfalsepositives:\n- Legitimate update checks or monitoring traffic.\nlevel: high\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Unknown modifier 'equals'"
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "title: HTTPS C2 Beaconing to Specific Domain\nid: 2ded21bf-1b13-4350-813d-66a25facc668\nstatus: experimental\ndescription: Detects command and control beaconing over HTTPS to a specific external domain.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- command-and-control\n- t1071.001\n- attack.t1071.001\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname|contains: update-check.example.net\n    DestinationPort|contains: 443\n  condition: selection\nfalsepositives:\n- Legitimate update checks or monitoring traffic.\nlevel: medium\n",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "sigma",
+          "errors": [
+            "pySigma: Sigma tag must start with namespace separated with dot from remaining tag.",
+            "pySigma: Modifier SigmaContainsModifier incompatible to value type of '443'"
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 3,
+          "rule": "title: HTTPS C2 Beaconing to Specific Domain\nid: 5a8eaf31-aa84-4d61-9e75-7e589e4f040b\nstatus: experimental\ndescription: Detects command and control beaconing over HTTPS to a specific external domain.\nauthor: CTI-RAG prototype (LLM-generated, needs analyst review)\ndate: 2026-12-07\ntags:\n- attack.command-and-control\n- attack.t1071.001\nlogsource:\n  category: network_connection\n  product: windows\ndetection:\n  selection:\n    DestinationHostname: update-check.example.net\n    DestinationPort: 443\n  condition: selection\nfalsepositives:\n- Legitimate update checks or monitoring traffic.\nlevel: medium\n",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "sigma",
+          "errors": [],
+          "warnings": [],
+          "converted": "DestinationHostname=\"update-check.example.net\" DestinationPort=443"
+        }
+      ],
+      "llm_attempts": 3
+    },
+    {
+      "task_id": "R7",
+      "rule_type": "yara",
+      "behavior_id": null,
+      "technique_ids": [],
+      "technique_name": "File-level IOCs",
+      "action": "Files containing the report's indicators",
+      "status": "valid",
+      "source": "llm",
+      "final_rule": "import \"hash\"\nrule grey_feather_detector\n{\n  meta:\n    description = \"Detects indicators associated with the grey feather malware campaign.\"\n    author = \"CTI-RAG prototype\"\n  strings:\n    $d1 = \"supplier-portal.example\" ascii wide nocase\n    $d2 = \"update-check.example.net\" ascii wide nocase\n    $u1 = \"http://203.0.113.5/upd/wsus_helper.exe\" ascii wide nocase\n    $f1 = \"Invoice_Q3_2291.docm\" ascii wide nocase\n    $f2 = \"powershell.exe\" ascii wide nocase\n    $f3 = \"wsus_helper.exe\" ascii wide nocase\n    $md5 = \"e38525b970c1d75e20588f9a4ae73560\" ascii wide\n  condition:\n    any of ($d1, $d2, $u1, $f1, $f2, $f3) or $md5 or hash.sha256(\"03ef962f768488019da1ef047d0c4ce717450b0c5256c3cded8d79c184417333\") or hash.sha256(\"075e8f4de5845d23e1f889a35f3227500208cb763eb34e14731f222ac670d5b9\")\n}",
+      "converted": null,
+      "warnings": [],
+      "attempts": [
+        {
+          "n": 1,
+          "rule": "import \"hash\"\nrule grey_feather_detector\n{\n  meta:\n    description = \"Detects indicators associated with the grey feather malware campaign.\"\n    author = \"CTI-RAG prototype\"\n  strings:\n    $d1 = \"supplier-portal.example\" ascii wide nocase\n    $d2 = \"update-check.example.net\" ascii wide nocase\n    $u1 = \"http://203.0.113.5/upd/wsus_helper.exe\" ascii wide nocase\n    $f1 = \"Invoice_Q3_2291.docm\" ascii wide nocase\n    $f2 = \"powershell.exe\" ascii wide nocase\n    $f3 = \"wsus_helper.exe\" ascii wide nocase\n    $m1 = \"e38525b970c1d75e20588f9a4ae73560\" ascii wide\n  condition:\n    any of ($d1, $d2, $u1, $f1, $f2, $f3, $m1) or hash.sha256(0, filesize) in (\"03ef962f768488019da1ef047d0c4ce717450b0c5256c3cded8d79c184417333\", \"075e8f4de5845d23e1f889a35f3227500208cb763eb34e14731f222ac670d5b9\")\n}",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "yara",
+          "errors": [
+            "YARA syntax error: line 16: syntax error, unexpected <in>, expecting '}'"
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 2,
+          "rule": "import \"hash\"\nrule grey_feather_detector\n{\n  meta:\n    description = \"Detects indicators associated with the grey feather malware campaign.\"\n    author = \"CTI-RAG prototype\"\n  strings:\n    $d1 = \"supplier-portal.example\" ascii wide nocase\n    $d2 = \"update-check.example.net\" ascii wide nocase\n    $u1 = \"http://203.0.113.5/upd/wsus_helper.exe\" ascii wide nocase\n    $f1 = \"Invoice_Q3_2291.docm\" ascii wide nocase\n    $f2 = \"powershell.exe\" ascii wide nocase\n    $f3 = \"wsus_helper.exe\" ascii wide nocase\n    $m1 = \"e38525b970c1d75e20588f9a4ae73560\" ascii wide\n  condition:\n    any of ($d1, $d2, $u1, $f1, $f2, $f3, $m1) or hash.sha256 == \"03ef962f768488019da1ef047d0c4ce717450b0c5256c3cded8d79c184417333\" or hash.sha256 == \"075e8f4de5845d23e1f889a35f3227500208cb763eb34e14731f222ac670d5b9\"\n}",
+          "source": "llm",
+          "ok": false,
+          "rule_type": "yara",
+          "errors": [
+            "YARA syntax error: line 16: wrong usage of identifier \"sha256\""
+          ],
+          "warnings": [],
+          "converted": null
+        },
+        {
+          "n": 3,
+          "rule": "import \"hash\"\nrule grey_feather_detector\n{\n  meta:\n    description = \"Detects indicators associated with the grey feather malware campaign.\"\n    author = \"CTI-RAG prototype\"\n  strings:\n    $d1 = \"supplier-portal.example\" ascii wide nocase\n    $d2 = \"update-check.example.net\" ascii wide nocase\n    $u1 = \"http://203.0.113.5/upd/wsus_helper.exe\" ascii wide nocase\n    $f1 = \"Invoice_Q3_2291.docm\" ascii wide nocase\n    $f2 = \"powershell.exe\" ascii wide nocase\n    $f3 = \"wsus_helper.exe\" ascii wide nocase\n    $md5 = \"e38525b970c1d75e20588f9a4ae73560\" ascii wide\n  condition:\n    any of ($d1, $d2, $u1, $f1, $f2, $f3) or $md5 or hash.sha256(\"03ef962f768488019da1ef047d0c4ce717450b0c5256c3cded8d79c184417333\") or hash.sha256(\"075e8f4de5845d23e1f889a35f3227500208cb763eb34e14731f222ac670d5b9\")\n}",
+          "source": "llm",
+          "ok": true,
+          "rule_type": "yara",
+          "errors": [],
+          "warnings": [],
+          "converted": null
+        }
+      ],
+      "llm_attempts": 3
+    }
+  ],
+  "review_queue": [
+    {
+      "task_id": "R2",
+      "behavior_id": "B2",
+      "technique_ids": [
+        "T1204.002",
+        "T1059.001"
+      ],
+      "rule_type": "sigma",
+      "reason": "template fallback after failed LLM attempts",
+      "last_errors": []
+    }
+  ],
+  "stats": {
+    "chunks": 1,
+    "iocs": 13,
+    "behaviors": 6,
+    "behaviors_mapped": 6,
+    "ungrounded_dropped": 0,
+    "techniques": [
+      "T1053.005",
+      "T1059.001",
+      "T1071.001",
+      "T1105",
+      "T1204.002",
+      "T1547.001",
+      "T1566.001"
+    ],
+    "proposed_ids": 8,
+    "rejected_ids": 0,
+    "rules_total": 7,
+    "rules_valid": 6,
+    "rules_fallback": 1,
+    "rules_flagged": 0,
+    "valid_first_try": 1,
+    "validity_rate": 1.0,
+    "avg_llm_attempts": 2.43
+  },
+  "timings_s": {
+    "agent1_extract": 7.54,
+    "agent2_map": 6.74,
+    "agent3_generate": 41.06,
+    "agent4_validate": 0.07,
+    "total": 55.46
+  },
+  "llm_usage": {
+    "model": "nim:nvidia/nemotron-3.5-bolt-e4b",
+    "calls": 24,
+    "seconds": 55.1
+  }
+}

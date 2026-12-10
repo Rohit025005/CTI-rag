@@ -1,0 +1,24 @@
+title: 'User Execution: Malicious File - report_grey_feather'
+id: 69efdacd-2fdd-469d-8cb5-9d2b46cc1b45
+status: experimental
+description: 'Template rule for: Execution of encoded PowerShell command upon document content enabling'
+author: CTI-RAG prototype (template fallback, needs review)
+date: 2026-12-07
+tags:
+- attack.execution
+- attack.t1204.002
+- attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \powershell.exe
+    CommandLine|contains|all:
+    - -nop
+    - -w
+    - -enc
+  condition: selection
+falsepositives:
+- Legitimate administrative activity
+level: medium

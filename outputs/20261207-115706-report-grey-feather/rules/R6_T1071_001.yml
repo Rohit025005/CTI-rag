@@ -1,0 +1,20 @@
+title: HTTPS C2 Beaconing to Specific Domain
+id: 5a8eaf31-aa84-4d61-9e75-7e589e4f040b
+status: experimental
+description: Detects command and control beaconing over HTTPS to a specific external domain.
+author: CTI-RAG prototype (LLM-generated, needs analyst review)
+date: 2026-12-07
+tags:
+- attack.command-and-control
+- attack.t1071.001
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    DestinationHostname: update-check.example.net
+    DestinationPort: 443
+  condition: selection
+falsepositives:
+- Legitimate update checks or monitoring traffic.
+level: medium

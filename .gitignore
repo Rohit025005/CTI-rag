@@ -5,5 +5,5 @@ __pycache__/
 data/chroma/
 data/enterprise-attack.json
 data/*.part
-outputs/
+
 .env
